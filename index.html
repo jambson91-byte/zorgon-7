@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d12" />
+  <title>Zorgon-7 • Vizinho Alienígena (Apt. 42-B)</title>
+  <style>
+    :root {
+      --bg: #090d12;
+      --panel: #101720;
+      --panel-2: #16202c;
+      --border: #243344;
+      --text: #e6eef6;
+      --muted: #8fa3b8;
+      --neon: #22f59b;
+      --cyan: #2bd9ff;
+      --warn: #ffb020;
+      --danger: #ff4d6d;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #101c28 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--neon);
+      background: rgba(34, 245, 155, 0.08);
+      border: 1px solid rgba(34, 245, 155, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon);
+      animation: blink 1.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .relogio {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--cyan);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    /* Avatar e transmissão */
+    .alien-box {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .alien-box {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+    }
+
+    .avatar-wrap {
+      width: 108px;
+      height: 116px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      position: relative;
+    }
+
+    .antenna-tip {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .transmitting .antenna-tip {
+      animation: pulseAntenna 0.65s infinite alternate;
+    }
+
+    @keyframes pulseAntenna {
+      from { transform: scale(1); filter: drop-shadow(0 0 2px var(--neon)); }
+      to { transform: scale(1.45); filter: drop-shadow(0 0 8px var(--neon)); }
+    }
+
+    .alien-idle {
+      animation: floatAlien 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatAlien {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .speech-bubble {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--neon);
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .speech-text {
+      font-size: 14.5px;
+      white-space: pre-line;
+    }
+
+    .speech-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Medidores */
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .meters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meter {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .meter-val {
+      font-weight: 700;
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+    }
+
+    .bar-bg {
+      height: 7px;
+      background: #0b1016;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-disciplina { background: var(--neon); }
+    .bar-energia { background: var(--cyan); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    /* Controles e botões */
+    h2, h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      min-width: 180px;
+      background: #0b1016;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.06s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--cyan);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: rgba(34, 245, 155, 0.14);
+      border-color: rgba(34, 245, 155, 0.45);
+      color: var(--neon);
+    }
+
+    button.warn {
+      background: rgba(255, 176, 32, 0.14);
+      border-color: rgba(255, 176, 32, 0.45);
+      color: var(--warn);
+    }
+
+    button.danger {
+      background: rgba(255, 77, 109, 0.12);
+      border-color: rgba(255, 77, 109, 0.4);
+      color: var(--danger);
+    }
+
+    button.active-preset {
+      border-color: var(--neon);
+      color: var(--neon);
+      background: rgba(34, 245, 155, 0.1);
+    }
+
+    /* Cronômetro */
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--neon);
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    /* Lista de tarefas */
+    .task-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .task-left input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--neon);
+      cursor: pointer;
+    }
+
+    .task-done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .small-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Painel do Vizinho Alienígena -->
+    <section class="card" id="vizinhoCard">
+      <div class="header-top">
+        <span class="badge">
+          <span class="dot"></span>
+          ZORGON-7 • APT. 42-B
+        </span>
+        <span class="relogio" id="relogioCiclo">Ciclo Solar: --:--:--</span>
+      </div>
+
+      <div class="alien-box">
+        <div class="avatar-wrap" id="avatarWrap">
+          <!-- Avatar SVG do vizinho alienígena -->
+          <svg id="alienSvg" class="alien-idle" width="84" height="96" viewBox="0 0 84 96" aria-label="Avatar do vizinho alienígena Zorgon-7">
+            <!-- Antena -->
+            <line x1="42" y1="8" x2="42" y2="24" stroke="#2bd9ff" stroke-width="3" stroke-linecap="round" />
+            <circle class="antenna-tip" cx="42" cy="8" r="5" fill="#22f59b" />
+            <!-- Cabeça -->
+            <ellipse cx="42" cy="48" rx="25" ry="26" fill="#183834" stroke="#22f59b" stroke-width="2" />
+            <!-- Olhos -->
+            <ellipse cx="32" cy="45" rx="7" ry="9" fill="#090d12" stroke="#2bd9ff" stroke-width="1.5" />
+            <ellipse cx="52" cy="45" rx="7" ry="9" fill="#090d12" stroke="#2bd9ff" stroke-width="1.5" />
+            <circle id="pupilLeft" cx="33" cy="45" r="2.6" fill="#22f59b" />
+            <circle id="pupilRight" cx="51" cy="45" r="2.6" fill="#22f59b" />
+            <!-- Sobrancelha expressiva -->
+            <path id="browPath" d="M 24 34 L 38 37 M 60 34 L 46 37" stroke="#22f59b" stroke-width="2" stroke-linecap="round" fill="none" />
+            <!-- Boca dinâmica -->
+            <path id="mouthPath" d="M 34 61 Q 42 58 50 61" stroke="#e6eef6" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <!-- Gola da roupa do vizinho -->
+            <path d="M 20 75 Q 42 86 64 75 L 68 92 L 16 92 Z" fill="#16202c" stroke="#2bd9ff" stroke-width="1.5" />
+          </svg>
+        </div>
+
+        <div class="speech-bubble">
+          <div class="speech-text" id="falaVizinho">Iniciando escuta do apartamento ao lado...</div>
+          <div class="speech-meta">
+            <span id="estadoHumor">Humor: Vigilante</span>
+            <span id="modoMotor">Modo: Fallback Local</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medidores -->
+      <div class="meters">
+        <div class="meter">
+          <div class="meter-head">
+            <span>Disciplina</span>
+            <span class="meter-val" id="valDisciplina">50%</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill bar-disciplina" id="barDisciplina" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <div class="meter">
+          <div class="meter-head">
+            <span>Energia Biológica</span>
+            <span class="meter-val" id="valEnergia">70%</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill bar-energia" id="barEnergia" style="width: 70%"></div>
+          </div>
+          <input type="range" id="rangeEnergia" min="0" max="100" value="70" aria-label="Ajustar Energia Biológica" />
+        </div>
+
+        <div class="meter">
+          <div class="meter-head">
+            <span>Sequência (Streak)</span>
+            <span class="meter-val" id="valStreak">0</span>
+          </div>
+          <div class="small-note" style="margin-top: 4px;">Missões cumpridas hoje</div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 12px;">
+        <button class="warn" id="btnEnrolando">🚨 Estou enrolando / Preciso de ordem agora</button>
+        <button class="primary" id="btnPedirOrdem">📡 Nova ordem da rotina</button>
+      </div>
+    </section>
+
+    <!-- Cronômetro de Missão Ativa -->
+    <section class="card">
+      <h3>⏱️ Cronômetro de Missão Ativa</h3>
+      <div class="row" style="justify-content: center;">
+        <button class="preset-btn" data-min="5">5 min</button>
+        <button class="preset-btn active-preset" data-min="15">15 min</button>
+        <button class="preset-btn" data-min="25">25 min</button>
+        <button class="preset-btn" data-min="45">45 min</button>
+      </div>
+      <div class="timer-display" id="timerDisplay">15:00</div>
+      <div class="row" style="justify-content: center;">
+        <button class="primary" id="btnTimerStart">Iniciar</button>
+        <button id="btnTimerPause">Pausar</button>
+        <button class="primary" id="btnTimerDone">✅ Missão Cumprida (+10%)</button>
+      </div>
+    </section>
+
+    <!-- Lista de Tarefas / Rotina -->
+    <section class="card">
+      <h3>📋 Rotina & Tarefas do Dia</h3>
+      <form id="formTarefa" class="row">
+        <input id="inputTarefa" type="text" placeholder="Ex.: Revisar resumo, treinar, organizar mesa..." required />
+        <button class="primary" type="submit">Adicionar</button>
+      </form>
+      <ul class="task-list" id="listaTarefas"></ul>
+    </section>
+
+    <!-- Falar com o Zorgon-7 -->
+    <section class="card">
+      <h3>💬 Responder ao Vizinho</h3>
+      <form id="formFala" class="row">
+        <input id="inputFala" type="text" placeholder="Ex.: Terminei a leitura / Tô cansado / O que faço agora?" required />
+        <button class="primary" type="submit">Transmitir</button>
+      </form>
+    </section>
+
+    <!-- Configuração de API Key Segura -->
+    <section class="card">
+      <h3>🔑 Chave da API do Google Gemini (Local)</h3>
+      <div class="row">
+        <input id="inputApiKey" type="password" placeholder="Cole sua Gemini API Key (salva apenas neste navegador)" autocomplete="off" />
+        <button type="button" id="btnToggleKey">Mostrar</button>
+        <button type="button" class="danger" id="btnClearKey">Limpar</button>
+      </div>
+      <p class="small-note">
+        Sua chave nunca é enviada para o GitHub nem salva no código-fonte. Sem chave, o Zorgon-7 opera em modo local inteligente.
+      </p>
+    </section>
+
+    <!-- Dados e Reset -->
+    <section class="card">
+      <div class="footer-actions">
+        <span class="small-note" style="margin: 0;">Dados salvos automaticamente no navegador (localStorage).</span>
+        <div class="row">
+          <button type="button" id="btnExportar">Exportar Estado</button>
+          <button type="button" class="danger" id="btnResetDia">Resetar Dados do Dia</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // PWA básico embutido para permitir "Adicionar à tela inicial" em hospedagem estática
+    (function setupBasicPWA() {
+      const manifest = {
+        name: "Zorgon-7 Vizinho Alienígena",
+        short_name: "Zorgon-7",
+        display: "standalone",
+        background_color: "#090d12",
+        theme_color: "#090d12",
+        start_url: "."
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    const STORAGE_KEY = "zorgon7_rotina_state_v1";
+    const API_KEY_STORAGE = "zorgon7_gemini_api_key_v1";
+
+    const DEFAULT_STATE = {
+      disciplina: 50,
+      energia: 70,
+      streak: 0,
+      humor: "Vigilante", // Vigilante | Satisfeito | Impaciente
+      tarefas: [
+        { id: 1, texto: "Definir 3 prioridades do ciclo de hoje", feita: false },
+        { id: 2, texto: "Executar bloco focado sem distrações", feita: false }
+      ],
+      historico: [], // últimas 8 mensagens { role: 'user' | 'model', text: string }
+      ultimaFala: "Sintonizando seu setor pelo apartamento 42-B. Qual é o plano deste ciclo solar ou você vai improvisar de novo?",
+      timerSegundosRestantes: 15 * 60,
+      timerDuracaoPadrao: 15 * 60
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          tarefas: Array.isArray(parsed.tarefas) ? parsed.tarefas : structuredClone(DEFAULT_STATE.tarefas),
+          historico: Array.isArray(parsed.historico) ? parsed.historico.slice(-8) : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    let timerInterval = null;
+    let typingTimeout = null;
+
+    function saveState() {
+      state.historico = state.historico.slice(-8);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function clamp(val, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function getHoraAtual() {
+      const agora = new Date();
+      return agora.toLocaleTimeString("pt-BR", { hour12: false });
+    }
+
+    function getApiKey() {
+      return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    }
+
+    // Elementos da UI
+    const elRelogio = document.getElementById("relogioCiclo");
+    const elAvatarWrap = document.getElementById("avatarWrap");
+    const elMouth = document.getElementById("mouthPath");
+    const elBrow = document.getElementById("browPath");
+    const elFala = document.getElementById("falaVizinho");
+    const elHumor = document.getElementById("estadoHumor");
+    const elModo = document.getElementById("modoMotor");
+    const elValDisc = document.getElementById("valDisciplina");
+    const elBarDisc = document.getElementById("barDisciplina");
+    const elValEnergia = document.getElementById("valEnergia");
+    const elBarEnergia = document.getElementById("barEnergia");
+    const elRangeEnergia = document.getElementById("rangeEnergia");
+    const elValStreak = document.getElementById("valStreak");
+    const elListaTarefas = document.getElementById("listaTarefas");
+    const elTimerDisplay = document.getElementById("timerDisplay");
+    const elInputApiKey = document.getElementById("inputApiKey");
+
+    function atualizarExpressaoAvatar() {
+      elHumor.textContent = `Humor: ${state.humor}`;
+      if (state.humor === "Satisfeito") {
+        elMouth.setAttribute("d", "M 33 59 Q 42 68 51 59");
+        elBrow.setAttribute("d", "M 24 35 Q 31 31 38 35 M 60 35 Q 53 31 46 35");
+      } else if (state.humor === "Impaciente") {
+        elMouth.setAttribute("d", "M 34 63 L 50 60");
+        elBrow.setAttribute("d", "M 24 37 L 38 33 M 60 37 L 46 33");
+      } else {
+        elMouth.setAttribute("d", "M 34 61 Q 42 58 50 61");
+        elBrow.setAttribute("d", "M 24 34 L 38 37 M 60 34 L 46 37");
+      }
+    }
+
+    function typewriteFala(texto, instant = false) {
+      clearTimeout(typingTimeout);
+      state.ultimaFala = texto;
+      saveState();
+
+      if (instant) {
+        elFala.textContent = texto;
+        elAvatarWrap.classList.remove("transmitting");
+        return;
+      }
+
+      elFala.textContent = "";
+      elAvatarWrap.classList.add("transmitting");
+      let i = 0;
+
+      function step() {
+        if (i < texto.length) {
+          elFala.textContent += texto.charAt(i);
+          i++;
+          typingTimeout = setTimeout(step, 14);
+        } else {
+          elAvatarWrap.classList.remove("transmitting");
+        }
+      }
+      step();
+    }
+
+    function renderMeters() {
+      elValDisc.textContent = `${state.disciplina}%`;
+      elBarDisc.style.width = `${state.disciplina}%`;
+
+      elValEnergia.textContent = `${state.energia}%`;
+      elBarEnergia.style.width = `${state.energia}%`;
+      elRangeEnergia.value = state.energia;
+
+      elValStreak.textContent = String(state.streak);
+      elModo.textContent = getApiKey() ? "Modo: Gemini 2.5 Flash" : "Modo: Fallback Local";
+      atualizarExpressaoAvatar();
+    }
+
+    function renderTarefas() {
+      elListaTarefas.innerHTML = "";
+      if (state.tarefas.length === 0) {
+        const vazio = document.createElement("li");
+        vazio.className = "small-note";
+        vazio.textContent = "Nenhuma tarefa cadastrada. Adicione uma missão acima.";
+        elListaTarefas.appendChild(vazio);
+        return;
+      }
+
+      state.tarefas.forEach((t) => {
+        const li = document.createElement("li");
+        li.className = "task-item";
+
+        const left = document.createElement("label");
+        left.className = "task-left";
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = Boolean(t.feita);
+        chk.addEventListener("change", () => toggleTarefa(t.id));
+
+        const span = document.createElement("span");
+        span.textContent = t.texto;
+        if (t.feita) span.classList.add("task-done");
+
+        left.appendChild(chk);
+        left.appendChild(span);
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "danger";
+        btnDel.textContent = "✕";
+        btnDel.title = "Remover tarefa";
+        btnDel.addEventListener("click", () => removerTarefa(t.id));
+
+        li.appendChild(left);
+        li.appendChild(btnDel);
+        elListaTarefas.appendChild(li);
+      });
+    }
+
+    function renderTimer() {
+      const mins = Math.floor(state.timerSegundosRestantes / 60);
+      const secs = state.timerSegundosRestantes % 60;
+      elTimerDisplay.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function renderAll() {
+      renderMeters();
+      renderTarefas();
+      renderTimer();
+      elFala.textContent = state.ultimaFala;
+    }
+
+    // Fallback inteligente quando não há API Key configurada
+    function respostaFallbackLocal(eventoUsuario) {
+      const pendentes = state.tarefas.filter((t) => !t.feita);
+      const alvo = pendentes.length > 0 ? `"${pendentes[0].texto}"` : "organizar sua próxima tarefa";
+      const hora = getHoraAtual();
+
+      if (state.energia < 30) {
+        return `[${hora} • Apt. 42-B] Sua bateria biológica está baixa (${state.energia}%). Ordem imediata: beba água, faça 2 minutos de pausa real e depois execute ${alvo}.`;
+      }
+      if (state.humor === "Impaciente") {
+        return `[${hora} • Apt. 42-B] Estou ouvindo o silêncio daí. Nada de desculpas: abra o que precisa para ${alvo}, ligue o cronômetro de 5 minutos e comece agora.`;
+      }
+      if (state.humor === "Satisfeito") {
+        return `[${hora} • Apt. 42-B] Disciplina em ${state.disciplina}% e sequência em ${state.streak}. Bom ritmo terrestre. Próxima ordem: foque em ${alvo} (${eventoUsuario}).`;
+      }
+      return `[${hora} • Apt. 42-B] Recebido: "${eventoUsuario}". Seu foco atual pede ação direta em ${alvo}. Sem abrir aba extra — execute o próximo passo.`;
+    }
+
+    // Chamada à API do Google Gemini
+    async function consultarVizinho(mensagemEvento) {
+      const apiKey = getApiKey();
+      const pendentes = state.tarefas.filter((t) => !t.feita).map((t) => t.texto);
+      const timerAtivo = Boolean(timerInterval);
+      const minsRestantes = Math.ceil(state.timerSegundosRestantes / 60);
+
+      state.historico.push({ role: "user", text: mensagemEvento });
+      state.historico = state.historico.slice(-8);
+      saveState();
+
+      if (!apiKey) {
+        const reply = respostaFallbackLocal(mensagemEvento);
+        state.historico.push({ role: "model", text: reply });
+        state.historico = state.historico.slice(-8);
+        typewriteFala(reply);
+        return;
+      }
+
+      elFala.textContent = "Captando sinal do Apt. 42-B...";
+      elAvatarWrap.classList.add("transmitting");
+
+      const systemInstruction = [
+        "Você é Zorgon-7, um vizinho alienígena que mora no apartamento 42-B e supervisiona a rotina diária do usuário com ordens diretas, missões curtas e cobrança firme, porém respeitosa e com humor sci-fi sutil.",
+        "Regras de estilo: responda em português, entre 2 e 4 frases curtas ou tópicos diretos. Nunca seja cruel, humilhante ou prescritivo em saúde.",
+        "Se a energia estiver baixa (<30%), priorize recuperação leve e foco curto. Se o usuário enrolar, dê uma micro-missão imediata de 5 minutos.",
+        `ESTADO ATUAL DO SETOR: Horário=${getHoraAtual()}, Humor=${state.humor}, Disciplina=${state.disciplina}%, Energia=${state.energia}%, Streak=${state.streak}, CronômetroAtivo=${timerAtivo} (${minsRestantes} min restantes), TarefasPendentes=${pendentes.length > 0 ? pendentes.join("; ") : "nenhuma cadastrada"}.`
+      ].join(" ");
+
+      const contents = state.historico.map((item) => ({
+        role: item.role === "model" ? "model" : "user",
+        parts: [{ text: item.text }]
+      }));
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents,
+            generationConfig: {
+              temperature: 0.85,
+              maxOutputTokens: 200
+            }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Erro HTTP ${res.status}`);
+        }
+
+        const respostaTexto = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim() || respostaFallbackLocal(mensagemEvento);
+        state.historico.push({ role: "model", text: respostaTexto });
+        state.historico = state.historico.slice(-8);
+        typewriteFala(respostaTexto);
+      } catch (err) {
+        const fallback = `${respostaFallbackLocal(mensagemEvento)} (Falha na API: ${err.message})`;
+        typewriteFala(fallback);
+      }
+    }
+
+    function registrarMissaoCumprida(descricao) {
+      state.disciplina = clamp(state.disciplina + 10);
+      state.streak += 1;
+      state.humor = "Satisfeito";
+      saveState();
+      renderMeters();
+      consultarVizinho(`Missão cumprida: ${descricao}. Disciplina agora está em ${state.disciplina}% e sequência em ${state.streak}.`);
+    }
+
+    // Eventos de tarefas
+    document.getElementById("formTarefa").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("inputTarefa");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      state.tarefas.push({ id: Date.now(), texto, feita: false });
+      input.value = "";
+      saveState();
+      renderTarefas();
+    });
+
+    function toggleTarefa(id) {
+      const alvo = state.tarefas.find((t) => t.id === id);
+      if (!alvo) return;
+      alvo.feita = !alvo.feita;
+      saveState();
+      renderTarefas();
+
+      if (alvo.feita) {
+        registrarMissaoCumprida(`tarefa "${alvo.texto}"`);
+      } else {
+        state.disciplina = clamp(state.disciplina - 5);
+        saveState();
+        renderMeters();
+      }
+    }
+
+    function removerTarefa(id) {
+      state.tarefas = state.tarefas.filter((t) => t.id !== id);
+      saveState();
+      renderTarefas();
+    }
+
+    // Eventos de energia e botões de cobrança
+    elRangeEnergia.addEventListener("input", () => {
+      state.energia = clamp(Number(elRangeEnergia.value));
+      saveState();
+      renderMeters();
+    });
+
+    document.getElementById("btnEnrolando").addEventListener("click", () => {
+      state.disciplina = clamp(state.disciplina - 5);
+      state.humor = "Impaciente";
+      state.timerSegundosRestantes = 5 * 60;
+      saveState();
+      renderMeters();
+      renderTimer();
+      consultarVizinho("Estou enrolando / adiando. Cronômetro ajustado para 5 minutos. Me dê uma ordem imediata e curta.");
+    });
+
+    document.getElementById("btnPedirOrdem").addEventListener("click", () => {
+      consultarVizinho("Solicitando nova ordem direta para a minha rotina agora.");
+    });
+
+    document.getElementById("formFala").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("inputFala");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
+      consultarVizinho(msg);
+    });
+
+    // Cronômetro
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const min = Number(btn.dataset.min);
+        state.timerDuracaoPadrao = min * 60;
+        state.timerSegundosRestantes = min * 60;
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active-preset"));
+        btn.classList.add("active-preset");
+        saveState();
+        renderTimer();
+      });
+    });
+
+    document.getElementById("btnTimerStart").addEventListener("click", () => {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (state.timerSegundosRestantes > 0) {
+          state.timerSegundosRestantes -= 1;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          state.timerSegundosRestantes = state.timerDuracaoPadrao;
+          saveState();
+          renderTimer();
+          registrarMissaoCumprida("cronômetro encerrado");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("btnTimerPause").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      saveState();
+    });
+
+    document.getElementById("btnTimerDone").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      state.timerSegundosRestantes = state.timerDuracaoPadrao;
+      saveState();
+      renderTimer();
+      registrarMissaoCumprida("bloco de missão concluído manualmente");
+    });
+
+    // Chave API local
+    elInputApiKey.value = getApiKey();
+    elInputApiKey.addEventListener("input", () => {
+      localStorage.setItem(API_KEY_STORAGE, elInputApiKey.value.trim());
+      renderMeters();
+    });
+
+    document.getElementById("btnToggleKey").addEventListener("click", () => {
+      const isPass = elInputApiKey.type === "password";
+      elInputApiKey.type = isPass ? "text" : "password";
+      document.getElementById("btnToggleKey").textContent = isPass ? "Ocultar" : "Mostrar";
+    });
+
+    document.getElementById("btnClearKey").addEventListener("click", () => {
+      localStorage.removeItem(API_KEY_STORAGE);
+      elInputApiKey.value = "";
+      renderMeters();
+    });
+
+    // Exportar / Resetar
+    document.getElementById("btnExportar").addEventListener("click", () => {
+      const copia = { ...state, apiKeySalva: Boolean(getApiKey()) };
+      const texto = JSON.stringify(copia, null, 2);
+      navigator.clipboard?.writeText(texto).catch(() => {});
+      alert("Estado do dia copiado/gerado:\n\n" + texto.slice(0, 500) + (texto.length > 500 ? "\n..." : ""));
+    });
+
+    document.getElementById("btnResetDia").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+    });
+
+    // Relógio ao vivo
+    function tickClock() {
+      elRelogio.textContent = `Ciclo Solar: ${getHoraAtual()}`;
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Inicialização
+    renderAll();
+  </script>
+</body>
+</html>
